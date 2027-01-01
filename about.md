@@ -1,6 +1,6 @@
 # Better Build Helper
 
-A replacement for the editor's <cy>Build Helper</c> that gives copied objects <cg>unused IDs</c>, so they don't interfere with the original, with settings for <co>each ID type</c>.
+A replacement/fix for the vanilla editor's <cy>Build Helper</c> that gives copied objects <cg>unused IDs</c> so they don't interfere with the original, with settings for <co>each ID type</c>.
 
 ## What it remaps
 
@@ -8,7 +8,7 @@ A replacement for the editor's <cy>Build Helper</c> that gives copied objects <c
 
 ## Settings
 
-Hold the Build Helper button, or <cy>shift-click</c> it, to open the settings. A normal click runs it with your saved settings.
+Hold the Build Helper button or <cy>shift-click</c> it (desktop only), to open the settings. A normal click runs it with your saved settings.
 
 - **<cy>On / off per ID type:</c>** click a type to choose whether it gets remapped. <cy>None</c> pauses all remapping and remembers your choices.
 
@@ -22,7 +22,7 @@ Hold the Build Helper button, or <cy>shift-click</c> it, to open the settings. A
 
 - **<cy>Preview:</c>** shows how many IDs of each type will change before you apply.
 
-Undo brings back the original objects <cg>in one step</c>. The vanilla Build Helper is still available from the settings, or always with the <cy>Use vanilla Build Helper</c> option.
+Undo brings back the original objects <cg>in one step</c>. The vanilla Build Helper is still available from the settings, or always with the <cy>Use vanilla Build Helper</c> setting.
 
 
 
