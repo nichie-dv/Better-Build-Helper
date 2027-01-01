@@ -14,10 +14,11 @@ BuildHelperPopupSprite* BuildHelperPopupSprite::create(
     const char* mainLabel,
     std::vector<std::string> cells,
     MainCallback mainCallback,
-    CellCallback cellCallback
+    CellCallback cellCallback,
+    EditCallback editCallback
 ) {
     auto ret = new BuildHelperPopupSprite();
-    if (ret->init(size, mainSprite, mainLabel, std::move(cells), std::move(mainCallback), std::move(cellCallback))) {
+    if (ret->init(size, mainSprite, mainLabel, std::move(cells), std::move(mainCallback), std::move(cellCallback), std::move(editCallback))) {
         ret->autorelease();
         return ret;
     }
@@ -31,13 +32,15 @@ bool BuildHelperPopupSprite::init(
     const char* mainLabel,
     std::vector<std::string> cells,
     MainCallback mainCallback,
-    CellCallback cellCallback
+    CellCallback cellCallback,
+    EditCallback editCallback
 ) {
     if (!CCNode::init()) return false;
 
-    //Stored before resizeNode, which creates the buttons that call them
+    //Stored before resizeNode which creates the buttons that call them
     this->m_mainCallback = std::move(mainCallback);
     this->m_cellCallback = std::move(cellCallback);
+    this->m_editCallback = std::move(editCallback);
 
     this->setAnchorPoint({0.5f, 0.5f});
 
@@ -51,6 +54,7 @@ bool BuildHelperPopupSprite::init(
 
     if (mainSprite) {
         this->m_mainSprite = mainSprite;
+        this->m_mainSpriteScale = mainSprite->getScale(); //resizeNode overwrites the scale so keep the one it came with
         this->m_mainSprite->setID("main-sprite");
         this->m_content->addChild(this->m_mainSprite);
     }
@@ -100,7 +104,7 @@ void BuildHelperPopupSprite::resizeNode(CCSize size) {
     if (this->m_mainSprite) {
         float spriteBottom = padding + labelHeight;
         float spriteHeight = innerHeight - labelHeight;
-        limitNodeSize(this->m_mainSprite, {mainWidth, spriteHeight}, 1.0f, 0.1f);
+        limitNodeSize(this->m_mainSprite, {mainWidth, spriteHeight}, this->m_mainSpriteScale, 0.1f);
         this->m_mainSprite->setPosition({padding + mainWidth / 2, spriteBottom + spriteHeight / 2});
     }
 
@@ -116,6 +120,45 @@ void BuildHelperPopupSprite::resizeNode(CCSize size) {
 
     this->refresh();
     this->updateCells();
+    this->placeEditToggler(cellCount > 0 ? cellSize * 0.8f : innerHeight * 0.25f);
+}
+
+void BuildHelperPopupSprite::placeEditToggler(float size) {
+    if (!this->m_editCallback) return;
+
+    if (!this->m_editToggler) {
+        this->m_editToggler = geode::Toggler::createWithStandardSprites(
+            [this](geode::Toggler*, bool) {
+                if (this->m_editCallback) this->m_editCallback();
+            }
+        );
+        this->m_editToggler->setID("edit-toggler");
+        this->m_editToggler->setAnchorPoint({0.5f, 0.5f});
+
+        //It sits on top of the main button so it gets the touch first and keeps it
+        this->m_editToggler->setTouchPriority(this->m_mainButton->getTouchPriority() - 1);
+        this->m_editToggler->setSwallowTouches(true);
+        this->m_editToggler->setDragCancelDistance(10.f);
+        this->m_mainButton->addChild(this->m_editToggler, 1);
+    }
+
+    //Fit it in a size x size square
+    auto togglerSize = this->m_editToggler->getContentSize();
+    float scale = size / std::max(togglerSize.width, togglerSize.height);
+    this->m_editToggler->setScale(scale);
+
+    //Top left of the main area, in main button space
+    float inset = 2;
+    this->m_editToggler->setPosition({
+        inset + size / 2,
+        this->m_mainRect.size.height - inset - size / 2
+    });
+    this->m_editToggler->setToggled(this->m_editSelected);
+}
+
+void BuildHelperPopupSprite::setEditSelected(bool selected) {
+    this->m_editSelected = selected;
+    if (this->m_editToggler) this->m_editToggler->setToggled(selected);
 }
 
 CCSprite* BuildHelperPopupSprite::makeCellSprite(int index, bool on) {
@@ -268,6 +311,7 @@ BuildHelperPopup* BuildHelperPopup::create(CCArray* selection, geode::Function<v
 bool BuildHelperPopup::init(CCArray* selection, geode::Function<void()> vanilla) {
     if (!geode::Popup::init({500, 270})) return false;
 
+    this->setID("bbh-popup"_spr);
     CCSize scrollSize = {190, 170};
 
     this->m_vanilla = std::move(vanilla);
@@ -457,7 +501,7 @@ bool BuildHelperPopup::init(CCArray* selection, geode::Function<void()> vanilla)
                 "<cy>None</c> pauses all remapping and remembers your choices. "
                 "Clicking another type while None is on turns None off and enables only that type.\n\n"
                 "## Per Type\n\n"
-                "These change the ID type you clicked last, shown above them.\n\n"
+                "These change the ID type of the type you choose with the checkbox on the top left corner of each.\n\n"
                 "<cy>Offset</c>: the lowest ID new values can use. With an offset of <cl>100</c>, groups are remapped to 100 or higher.\n\n"
                 "<cy>Consecutive</c>: new IDs must be next to each other (10, 11, 12), skipping gaps between used IDs.\n\n"
                 "## Options\n\n"
@@ -555,6 +599,7 @@ void BuildHelperPopup::createAndAddButton(bbh::ID type) {
         sprite = CCSprite::createWithSpriteFrameName("edit_eTimeBtn_001.png");
         break;
 
+        //IDK why you would want this but you can do it if you want!!!
         case bbh::ID::None:
         sprite = CCSprite::createWithSpriteFrameName("edit_eeNoneBtn_001.png");
         break;
@@ -577,7 +622,11 @@ void BuildHelperPopup::createAndAddButton(bbh::ID type) {
     auto entry = BuildHelperPopupSprite::create(
         size, sprite, bbh::IDName(type).c_str(), std::move(cells),
         [this, type] { this->onEntryClicked(type); },
-        [this, type](size_t index) { this->onPolicyClicked(type, policyButtons[index]); }
+        [this, type](size_t index) { this->onPolicyClicked(type, policyButtons[index]); },
+        //None has no offset or consecutive, so no edit box
+        type == bbh::ID::None
+            ? BuildHelperPopupSprite::EditCallback()
+            : BuildHelperPopupSprite::EditCallback([this, type] { this->setEditing(type); })
     );
     entry->setID(fmt::format("{}-entry", bbh::IDName(type)));
     this->m_entries[static_cast<size_t>(type)] = entry;
@@ -676,6 +725,11 @@ void BuildHelperPopup::updateEditing() {
     this->m_editingLabel->setLimitLabelWidth(120, 0.6f, 0.1f);
     this->m_offsetInput->setString(utils::numToString(remap.m_offset));
     this->m_consecutiveToggle->setToggled(remap.m_consecutive);
+
+    //Only the edited types box is checked. Also unchecks a box clicked while already checked
+    for (auto type : bbh::kIDs) {
+        if (auto entry = this->m_entries[static_cast<size_t>(type)]) entry->setEditSelected(type == this->m_editing);
+    }
 }
 
 void BuildHelperPopup::updateEntries() {

@@ -14,6 +14,7 @@ class BuildHelperPopupSprite : public CCNode {
 public:
     using MainCallback = geode::Function<void()>;                  //Main part (icon and label) clicked
     using CellCallback = geode::Function<void(size_t index)>;      //Cell toggler clicked, with its index
+    using EditCallback = geode::Function<void()>;                  //Edit box in the top left clicked
 
     static BuildHelperPopupSprite* create(
         CCSize size,
@@ -21,7 +22,8 @@ public:
         const char* mainLabel,
         std::vector<std::string> cells,
         MainCallback mainCallback,
-        CellCallback cellCallback = nullptr
+        CellCallback cellCallback = nullptr,
+        EditCallback editCallback = nullptr     //no edit box without one
     );
 
     void resizeNode(CCSize size);
@@ -30,6 +32,8 @@ public:
     void setActive(bool active);
     //Highlights one cell, -1 for none
     void setSelectedCell(int index);
+    //Checks the edit box
+    void setEditSelected(bool selected);
 
     size_t getCellCount() { return m_cells.size(); }
 
@@ -42,7 +46,8 @@ protected:
         const char* mainLabel,
         std::vector<std::string> cells,
         MainCallback mainCallback,
-        CellCallback cellCallback
+        CellCallback cellCallback,
+        EditCallback editCallback
     );
 
     static CCSprite* flattenNode(CCNode* node) {
@@ -81,6 +86,7 @@ protected:
     bool m_active = true;
 
     CCSprite* m_mainSprite = nullptr;
+    float m_mainSpriteScale = 1;                //largest scale resizeNode will use for it
     geode::Label* m_mainLabel = nullptr;
     CCRect m_mainRect;
 
@@ -98,6 +104,13 @@ protected:
     std::vector<Cell> m_cells;
     int m_selectedCell = -1;
     CellCallback m_cellCallback;
+
+    //Picks this type for the offset/consecutive controls
+    geode::Toggler* m_editToggler = nullptr;
+    bool m_editSelected = false;
+    EditCallback m_editCallback;
+
+    void placeEditToggler(float size);                  //Makes the edit box once and puts it in the top left
 
     CCSprite* makeCellSprite(int index, bool on);       //Button texture + letter for one cell, flattened
     void updateCells();                                 //Rebuilds both sprites of every cell and places its toggler
@@ -118,7 +131,7 @@ protected:
     void updateEntries();                                       //Sets every entry's look from the saved options
 
     void setEditing(bbh::ID type);  //Picks which type the offset/consecutive controls change
-    void updateEditing();           //Sets the offset/consecutive controls from the saved options
+    void updateEditing();           //Sets the offset/consecutive controls and edit boxes from the saved options
     void updatePreview();           //Shows how many IDs of each type the selection would remap
 
     //Grid settings: entry width is derived from how many fit per row
