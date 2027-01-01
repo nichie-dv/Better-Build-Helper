@@ -14,6 +14,9 @@
 	"api": {
 		"include": ["include/*.hpp"]
 	},
+	"links": {
+		"source": "https://github.com/nichie-dv/Better-Build-Helper"
+	},
 	"dependencies": {
 		"geode.node-ids": ">=v1.23.3"
 	},
