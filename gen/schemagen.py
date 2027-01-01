@@ -30,7 +30,7 @@ SIMPLE = {
     #ColorID / ChannelID are global resources, never remapped
 }
 
-#Schema types that mean "one of two kinds"; every field of these types needs a CONDITIONAL entry
+#Schema types that mean "one of two kinds" - every field of these types needs a CONDITIONAL entry
 EITHER = {"ColorOrGroupID", "GroupOrControlID", "GroupOrEffectID", "ItemOrTimerID"}
 
 LISTS = {
@@ -105,7 +105,7 @@ CLASS_OVERRIDES = {
 }
 
 
-#Must match bbh::ID in include/Types.hpp.
+#Must match bbh::ID in include/Types.hpp
 ID_ORDER = [
     "None", "Group", "Item", "Timer", "Collision", "Area", "Enter",
     "Gradient", "Control", "Link", "Keyframe", "SFXGroup", "SFXUnique", "Force",
@@ -229,7 +229,7 @@ def collect(schema, cls):
     """All ID fields of cls with inheritance applied. key -> spec tuple"""
     fields = {}
 
-    #Bases come first, so derived definitions of a key win
+    #Bases come first so derived definitions of a key win
     for owner, f in flat_fields(schema, cls):
         spec = spec_for(owner, f["name"], f["type"])
 

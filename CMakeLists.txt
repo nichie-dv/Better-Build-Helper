@@ -20,6 +20,7 @@ add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
 setup_geode_mod(${PROJECT_NAME})
 
+#ily magic enum
 CPMAddPackage("gh:Neargye/magic_enum@0.9.7")
 target_link_libraries(${PROJECT_NAME} magic_enum::magic_enum)
 

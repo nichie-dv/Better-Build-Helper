@@ -28,6 +28,8 @@ Undo brings back the original objects <cg>in one step</c>. The vanilla Build Hel
 
 ## For developers
 
+TODO: add build helper for level strings (v1.0.0)
+
 Better Build Helper has an API, so other mods can remap IDs or run it themselves. Add it to your `mod.json` dependencies:
 
 ```json
