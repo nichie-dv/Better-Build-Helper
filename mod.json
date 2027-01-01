@@ -1,0 +1,44 @@
+{
+	"geode": "6.2.1",
+	"gd": {
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
+	},
+	"id": "nichie.better-build-helper",
+	"name": "Better Build Helper",
+	"version": "v0.1.0",
+	"developer": "nichie",
+	"description": "Build Helper with settings for every ID type: groups, items, timers, links and more",
+	"api": {
+		"include": ["include/*.hpp"]
+	},
+	"dependencies": {
+		"geode.node-ids": ">=v1.23.3"
+	},
+	"tags": [
+		"api",
+		"editor",
+		"offline",
+		"enhancement",
+		"utility"
+	],
+	"settings": {
+		"basic-title": {
+			"type": "title",
+			"name": "Basic Settings"
+		},
+		"use-vanilla-bh": {
+			"type": "bool",
+			"default": false,
+			"name": "Use vanilla Build Helper always"
+		},
+		"hold-time": {
+			"type": "float",
+			"default": 1.0,
+			"name": "Hold down time",
+			"description": "How long to hold down the Build Helper button to open the settings menu."
+		}
+	}
+}
