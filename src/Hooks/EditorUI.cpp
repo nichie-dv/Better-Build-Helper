@@ -110,7 +110,6 @@ class $modify(MyEditorCommandsPopup, EditorCommandsPopup) {
             log::warn("Couldn't find the Build Helper button, long press won't work");
             return;
         }
-        m_fields->m_bhButton->setID("build-helper-button"_spr);
 
         //Runs only while this window exists
         if (!m_fields->m_scheduled) {

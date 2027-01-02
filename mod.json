@@ -8,7 +8,7 @@
 	},
 	"id": "nichie.better-build-helper",
 	"name": "Better Build Helper",
-	"version": "v0.1.0",
+	"version": "v0.1.1",
 	"developer": "nichie",
 	"description": "Build Helper with settings for every ID type: groups, items, timers, links and more",
 	"api": {
